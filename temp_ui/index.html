@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATS AI Evaluator</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <header>
+            <div class="logo">ATS ITZ</div>
+            <h1>Candidate Intelligence Unit</h1>
+            <div class="status-indicator">System Ready</div>
+        </header>
+
+        <main>
+            <!-- input section -->
+            <section class="panel input-panel">
+                <h2>1. Job Requirements</h2>
+                <div class="form-group">
+                    <label>Must-Have Skills (comma separated)</label>
+                    <input type="text" id="mustHaves" value="Python, FastAPI, SQL" placeholder="e.g. Java, Spring, AWS">
+                </div>
+                <div class="form-group">
+                    <label>Nice-To-Have Skills (comma separated)</label>
+                    <input type="text" id="niceHaves" value="Docker, Kubernetes, Redis"
+                        placeholder="e.g. React, Docker">
+                </div>
+                <div class="row">
+                    <div class="form-group half">
+                        <label>Min Experience (Years)</label>
+                        <input type="number" id="minExp" value="3">
+                    </div>
+                    <div class="form-group half">
+                        <label>Required Degree</label>
+                        <select id="degree">
+                            <option value="none">None</option>
+                            <option value="bachelors" selected>Bachelors</option>
+                            <option value="masters">Masters</option>
+                            <option value="phd">PhD</option>
+                        </select>
+                    </div>
+                </div>
+
+                <h2>2. Config Weights</h2>
+                <div class="weights-grid">
+                    <div class="weight-item">
+                        <label>Skills</label>
+                        <input type="range" id="w_skills" min="0" max="1" step="0.1" value="0.4"
+                            oninput="updateRangeVal(this)">
+                        <span class="val">0.4</span>
+                    </div>
+                    <div class="weight-item">
+                        <label>Experience</label>
+                        <input type="range" id="w_exp" min="0" max="1" step="0.1" value="0.3"
+                            oninput="updateRangeVal(this)">
+                        <span class="val">0.3</span>
+                    </div>
+                    <div class="weight-item">
+                        <label>Quiz</label>
+                        <input type="range" id="w_quiz" min="0" max="1" step="0.1" value="0.2"
+                            oninput="updateRangeVal(this)">
+                        <span class="val">0.2</span>
+                    </div>
+                    <div class="weight-item">
+                        <label>Education</label>
+                        <input type="range" id="w_edu" min="0" max="1" step="0.1" value="0.1"
+                            oninput="updateRangeVal(this)">
+                        <span class="val">0.1</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel candidate-panel">
+                <h2>3. Candidate Profile</h2>
+                <div class="form-group">
+                    <label>Candidate Name / ID</label>
+                    <input type="text" id="candId" value="Candidate_A">
+                </div>
+
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchTab('text')">Paste Resume Text</button>
+                    <button class="tab-btn" onclick="switchTab('upload')">Upload PDF/DOCX</button>
+                </div>
+
+                <div id="tab-text" class="tab-content active">
+                    <textarea id="cvText"
+                        placeholder="Paste full resume text here...">I am a Python Backend Engineer with 4 years of experience building scalable APIs using FastAPI and Django. I have checked databases with SQL and deployed using Docker.</textarea>
+                </div>
+
+                <div id="tab-upload" class="tab-content">
+                    <div class="file-drop-area" id="dropZone">
+                        <span class="file-msg">Drag & Drop CV or Click to Upload</span>
+                        <input class="file-input" type="file" id="cvFile" accept=".pdf,.docx">
+                    </div>
+                    <div id="fileName" class="file-name"></div>
+                </div>
+
+                <div class="row">
+                    <div class="form-group half">
+                        <label>Years of Exp (Detected/Manual)</label>
+                        <input type="number" id="candExp" value="4">
+                    </div>
+                    <div class="form-group half">
+                        <label>Quiz Score (0-100)</label>
+                        <div class="input-with-btn">
+                            <input type="number" id="candQuiz" value="0">
+                            <button class="icon-btn" onclick="openQuiz()" title="Take Demo Quiz">⚡ Take Quiz</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Education Level</label>
+                    <select id="candDegree">
+                        <option value="none">None</option>
+                        <option value="high school">High School</option>
+                        <option value="bachelors" selected>Bachelors</option>
+                        <option value="masters">Masters</option>
+                        <option value="phd">PhD</option>
+                    </select>
+                </div>
+
+                <button class="action-btn" onclick="evaluateCandidate()">
+                    <span>Run Analysis</span>
+                    <div class="btn-loader"></div>
+                </button>
+            </section>
+
+            <!-- Results -->
+            <section class="panel results-panel hidden" id="resultsPanel">
+                <h2>Evaluation Results</h2>
+
+                <div class="score-card">
+                    <div class="score-circle">
+                        <svg viewBox="0 0 36 36" class="circular-chart">
+                            <path class="circle-bg"
+                                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path class="circle" id="scoreCircle" stroke-dasharray="0, 100"
+                                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <text x="18" y="20.35" class="percentage" id="scoreValue">0</text>
+                        </svg>
+                    </div>
+                    <div class="score-meta">
+                        <div class="rank-badge" id="rankBadge">Analyzing...</div>
+                        <p class="score-label">Global Fit Score</p>
+                    </div>
+                </div>
+
+                <div class="breakdown-grid">
+                    <div class="breakdown-item">
+                        <span class="label">Skills</span>
+                        <div class="bar-container">
+                            <div class="bar" id="barSkills" style="width:0%"></div>
+                        </div>
+                        <span class="val" id="valSkills">0%</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="label">Experience</span>
+                        <div class="bar-container">
+                            <div class="bar" id="barExp" style="width:0%"></div>
+                        </div>
+                        <span class="val" id="valExp">0%</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="label">Education</span>
+                        <div class="bar-container">
+                            <div class="bar" id="barEdu" style="width:0%"></div>
+                        </div>
+                        <span class="val" id="valEdu">0%</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="label">Quiz</span>
+                        <div class="bar-container">
+                            <div class="bar" id="barQuiz" style="width:0%"></div>
+                        </div>
+                        <span class="val" id="valQuiz">0%</span>
+                    </div>
+                </div>
+
+                <div class="explanation-box">
+                    <h3>AI Explanation Trace</h3>
+                    <ul id="explanationList">
+                        <!-- items appended here -->
+                    </ul>
+                </div>
+            </section>
+        </main>
+    </div>
+    <!-- Quiz Modal -->
+    <div id="quizModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Technical Assessment Demo</h3>
+                <span class="close-modal" onclick="closeQuiz()">×</span>
+            </div>
+            <div class="modal-body">
+                <div id="quizQuestionContainer">
+                    <!-- Questions injected by JS -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="secondary-btn" onclick="closeQuiz()">Cancel</button>
+                <button class="action-btn" onclick="submitQuiz()">Submit Answers</button>
+            </div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+
+</html>
