@@ -38,6 +38,7 @@ class ScoreBreakdown(BaseModel):
     experience_score: float
     quiz_score: float
     education_score: float
+    semantic_score: Optional[float] = 0.0
 
 class EvaluationResponse(BaseModel):
     candidate_id: str
