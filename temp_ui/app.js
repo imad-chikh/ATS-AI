@@ -1,4 +1,7 @@
-const API_URL = "http://localhost:8000/api/v1";
+// Use current origin for API if on same domain, otherwise localhost (dev mode)
+const API_URL = window.location.port === "8080" 
+    ? "http://localhost:8000/api/v1"  // Python http.server (UI) -> Uvicorn (API)
+    : "/api/v1";                      // Production / Integrated Uvicorn
 
 function updateRangeVal(input) {
     input.nextElementSibling.innerText = input.value;

@@ -8,24 +8,31 @@ A standalone AI service for evaluating job candidates based on CVs, quizzes, and
 - **Explainability**: detailed breakdown of why a score was assigned.
 - **REST API**: Clean integration via FastAPI.
 
-## Setup
+## Setup & Run
 
-1. **Install Dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
+### 1. Backend Service
+The core logic runs on FastAPI.
 
-2. **Run Server**
-   ```bash
-   python main.py
-   ```
-   Or explicitly:
-   ```bash
-   uvicorn main:app --reload
-   ```
+```bash
+# Install dependencies
+pip install -r requirements.txt
 
-3. **API Documentation**
-   Open http://localhost:8000/docs for Swagger UI.
+# Start the API Server
+uvicorn main:app --reload
+```
+API will be active at `http://localhost:8000`.
+
+### 2. Frontend Test UI
+A local dashboard to test extraction and scoring interactively.
+
+```bash
+# Open a new terminal
+cd temp_ui
+
+# Start a local web server
+python3 -m http.server 8080
+```
+Then open **[http://localhost:8080](http://localhost:8080)** in your browser.
 
 ## API Usage Example
 
